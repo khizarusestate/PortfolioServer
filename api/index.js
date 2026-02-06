@@ -1,33 +1,34 @@
 import nodemailer from 'nodemailer';
 
 export default async function handler(req, res) {
-  // Allow requests only from your frontend domain
   const allowedOrigin = "https://khizarhayat.vercel.app";
+
+  // ✅ CORS headers for all requests including OPTIONS
   res.setHeader("Access-Control-Allow-Origin", allowedOrigin);
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
 
-  // Handle preflight OPTIONS request
+  // ✅ Handle preflight OPTIONS request
   if (req.method === "OPTIONS") {
     return res.status(200).end();
   }
 
+  // Only POST allowed
   if (req.method !== "POST") {
     return res.status(405).json({ message: "Method not allowed" });
   }
 
-  const myMail = "khizarusestate@gmail.com";
-  console.log(req.body);
+  const myMail = "khizarusestate@gmail.com";  // Your Gmail
+  const myPass = "qjclrmamcgmpyuvq";          // Your Gmail App Password
+
+  console.log("Incoming request:", req.body);
 
   try {
     const { email, help } = req.body;
 
     const transport = nodemailer.createTransport({
       service: "gmail",
-      auth: {
-        user: myMail,
-        pass: "qjcl rmam cgmp yuvq"
-      }
+      auth: { user: myMail, pass: myPass }
     });
 
     // Email to yourself
@@ -35,7 +36,7 @@ export default async function handler(req, res) {
       from: myMail,
       to: myMail,
       subject: `A request from ${email}`,
-      text: `request: ${help};`
+      text: `Request: ${help}`
     });
 
     // Confirmation email to user
@@ -49,7 +50,7 @@ export default async function handler(req, res) {
     res.status(201).end();
 
   } catch (err) {
-    console.error(err);
+    console.error("Error sending emails:", err);
     res.status(500).end();
   }
 }
